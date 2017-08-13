@@ -1,0 +1,19 @@
+{
+  "name": "punch_line",
+  "version": "0.0.1",
+  "description": "Punch Line",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tuckbick/punch_line.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/tuckbick/punch_line/issues"
+  },
+  "homepage": "https://github.com/tuckbick/punch_line#readme"
+}

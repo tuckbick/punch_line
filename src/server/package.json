@@ -24,6 +24,6 @@
   },
   "scripts": {
     "prebuild": "standard --verbose | snazzy",
-    "start": "node app.js"
+    "start": "node --inspect app.js"
   }
 }

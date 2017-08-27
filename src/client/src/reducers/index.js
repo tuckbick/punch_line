@@ -1,12 +1,10 @@
 import {combineReducers} from 'redux-immutable';
-// import { currentUser, currentUserIsTyping } from './currentUser'
-import {users} from './users';
 import {messages} from './messages';
+import {users} from './users';
+import {currentUser} from './currentUser';
 
 export default combineReducers({
-  messages,
-  users,
-  // userIdsTyping,
-  // currentUser,
-  // currentUserIsTyping
+    messages,
+    users,
+    currentUser
 });

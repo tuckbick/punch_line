@@ -4,33 +4,81 @@ const {messageTypes} = require('../../common/config');
 module.exports = class ClubHouse {
     constructor(io) {
         this.io = io;
+        this.disconnectedUsers = {};
+        this.users = {};
+        this.messages = [];
+
         io.on('connection', (socket) => this.onConnection(socket));
     }
 
-    get state() {
-        const user1 = {id: uuid(), nick: 'Nancy'};
-        const user2 = {id: uuid(), nick: 'John'};
-
+    getState(user) {
         return {
-            users: [
-                user1,
-                user2
-            ],
-            messages: [
-                {id: uuid(), user: user1.id, time: new Date(Date.now() - (Math.random()*10000) + 10000), body: 'Hello world!'},
-                {id: uuid(), user: user2.id, time: new Date(Date.now() - (Math.random()*10000)), body: 'Hello world! again'}
-            ]
+            currentUser: user,
+            users: Object.values(this.users),
+            messages: this.messages
         };
     }
 
     onConnection(socket) {
-        socket.emit(messageTypes.ROOM_STATE_UPDATE, this.state);
+        let user = socket.user;
+        if (user) {
+            user = this.handleReconnect(socket, user);
+        } else {
+            user = this.getNewUser();
+        }
 
-        socket.broadcast.emit(messageTypes.JOINED, socket.id);
+        this.users[socket.id] = user;
+        socket.user = user;
+        socket.request.session.user = user;
+        socket.request.session.save();
 
-        // socket.on(msgTypes.ADD_MESSAGE, (message) => {
-        //     socket.emit(msgTypes.MESSAGE_ADDED, message);
-        // });
+        socket.on('disconnect', this.onDisconnect.bind(this, socket, user));
+
+        socket.on(messageTypes.USER_CHANGED_NICK, (nick) => {
+            user.nick = nick;
+            this.io.emit(messageTypes.USER_CHANGED_NICK, user);
+        });
+
+        socket.on(messageTypes.MESSAGE_SEND, (body) => {
+            const message = this.getNewMessage(user, body);
+            this.messages.push(message);
+            this.io.emit(messageTypes.MESSAGE_SEND, message);
+        });
+
+        socket.emit(messageTypes.ROOM_STATE_UPDATE, this.getState(user));
+
+        socket.broadcast.emit(messageTypes.USER_CONNECTED, user);
+    }
+
+    getNewUser() {
+        return {
+            id: uuid(),
+            nick: `Nancy ${Math.round(Math.random()*100)}`
+        };
+    }
+
+    getNewMessage(user, body) {
+        return {
+            id: uuid(),
+            time: new Date(Date.now() - (Math.random()*10000)),
+            user: user.id,
+            body
+        };
+    }
+
+    onDisconnect(socket, user) {
+        this.disconnectedUsers[user.id] = setTimeout(() => {
+            delete this.disconnectedUsers[user.id];
+            socket.broadcast.emit(messageTypes.USER_DISCONNECTED, user);
+        }, 2000);
+    }
+
+    onReconnect(socket, user) {
+        const timeoutId = this.disconnectedUsers[user.id];
+
+        if (timeoutId) {
+            clearTimeout(timeoutId);
+        }
     }
 };
 

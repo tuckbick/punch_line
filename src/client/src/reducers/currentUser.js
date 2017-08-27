@@ -1,26 +1,23 @@
 import Immutable, {Map} from 'immutable';
-import * as config from '../../../common/config';
 import * as actionTypes from '../actions/actionTypes';
+import * as config from '../../../common/config';
 const {messageTypes} = config;
 
 const currentUser = (state = new Map(), action) => {
-  if (action.type === messageTypes.joinRequested) {
-    return Immutable.fromJS(action.payload);
-  }
-  return state;
-};
+    const payload = action.payload;
 
-const currentUserIsTyping = (state = false, action) => {
-  if (action.type === actionTypes.typingStarted) {
-    return true;
-  }
-  if (action.type === actionTypes.typingStopped) {
-    return false;
-  }
-  return state;
+    if (action.type === messageTypes.ROOM_STATE_UPDATE) {
+        return new Map(payload.currentUser);
+    }
+
+    if (action.type === messageTypes.USER_CHANGED_NICK
+        && payload.id === state.get('id')) {
+        return new Map(payload);
+    }
+
+    return state;
 };
 
 export {
-  currentUser,
-  currentUserIsTyping
+    currentUser
 };

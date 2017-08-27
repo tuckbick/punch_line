@@ -19,7 +19,8 @@ import {init as websocketInit, emit} from './actions/websocket';
 
 const initialState = new Map()
   .set('messages', new List())
-  .set('users', new List());
+  .set('users', new List())
+  .set('currentUser', new Map({nick: ''}));
 
 function startUp () {
   const middleware = [thunkMiddleware.withExtraArgument({emit})];
@@ -28,10 +29,8 @@ function startUp () {
     middleware.push(createLogger());
   }
 
-  // const setup = applyMiddleware(...middleware)(createStore);
-  // const store = setup(rootReducer, initialState);
-
-  const store = createStore(rootReducer, initialState, window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()); // eslint-disable-line no-undef
+  const setup = applyMiddleware(...middleware)(createStore);
+  const store = setup(rootReducer, initialState, window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__());  // eslint-disable-line no-undef
 
   websocketInit(store); // setup websocket listeners etc
 

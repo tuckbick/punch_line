@@ -2,109 +2,118 @@ import React, {Component} from 'react';
 import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
 import * as actions from './actions';
-// import MessageList from './messages/MessageList';
-// import UserList from './users/UserList';
-// import JoinForm from './JoinForm';
-// import SendMessageForm from './SendMessageForm';
-// import bind from 'lodash.bind';
 
 class App extends Component {
-  constructor (props) {
-    super(props);
+    constructor(props) {
+        super(props);
 
-    // this.join = bind(this.join, this)
-    // this.sendMessage = bind(this.sendMessage, this)
-    // this.typing = bind(this.typing, this)
-  }
+        this.state = {
+            currentUser: {
+                nick: props.currentUser.nick
+            }
+        };
 
-  // componentWillMount () {
-  //   this.props.actions.startUp()
-  // }
+        this.onChangeNickInput = this.onChangeNickInput.bind(this);
+        this.onBlurNickInput = this.onBlurNickInput.bind(this);
+        this.onSubmitMessageReply = this.onSubmitMessageReply.bind(this);
+    }
 
-  // join (name) {
-  //   this.props.actions.join(name)
-  // }
+    render () {
+        const state = this.state;
+        const props = this.props;
 
-  // sendMessage (message) {
-  //   this.props.actions.sendMessage(message)
-  // }
+        const currentUserUi = (
+            <div className="CurrentUser">
+                <input type="text" placeholder="Nick" value={state.currentUser.nick} onChange={this.onChangeNickInput} onBlur={this.onBlurNickInput} />
+            </div>
+        );
 
-  // typing () {
-  //   this.props.actions.typing()
-  // }
+        const usersUi = (
+            <div className="Users">
+                {
+                    props.users.map((user) => {
+                        return (
+                            <div className="User" key={user.id}>{user.nick} {props.currentUser.id === user.id && <span>(you)</span>}</div>
+                        );
+                    })
+                }
+            </div>
+        );
 
-  // renderForm () {
-  //   const { currentUser } = this.props
+        const messagesUi = (
+            <div className="Messages">
+                <div className="Messages__list">
+                    {
+                        props.messages.map((message) => {
+                            const time = new Date(message.time).toLocaleTimeString('en-US');
+                            const user = props.users.find((user) => message.user === user.id) || {};
+                            return (
+                                <div className="Message" key={message.id}>{time} | {user.nick || message.user}: {message.body}</div>
+                            );
+                        })
+                    }
+                </div>
+                <form className="Messages__reply" onSubmit={this.onSubmitMessageReply}>
+                    <input type="text" ref="reply" />
+                </form>
+            </div>
+        );
 
-  //   if (currentUser.size === 0) {
-  //     return (
-  //       <JoinForm
-  //         join={this.join}
-  //       />
-  //     )
-  //   }
+        return (
+            <div className="App">
+                {currentUserUi}
+                {usersUi}
+                {messagesUi}
+            </div>
+        );
+    }
 
-  //   return (
-  //     <SendMessageForm
-  //       typing={this.typing}
-  //       sendMessage={this.sendMessage}
-  //     />
-  //   )
-  // }
+    componentWillReceiveProps(newProps) {
+        if (newProps.message !== this.state.message) {
+            this.setState({message: newProps.message});
+        }
+        if (newProps.currentUser.nick !== this.state.currentUser.nick) {
+            this.setState({currentUser: newProps.currentUser});
+        }
+    }
 
-  render () {
-    console.log(this.props);
+    onChangeNickInput(e) {
+        this.setState({
+            currentUser: {
+                nick: e.target.value
+            }
+        });
+    }
 
-    const userUi = this.props.users.map((user) => {
-      return (
-        <div className="User" key={user.id}>{user.nick}</div>
-      );
-    });
+    onBlurNickInput() {
+        this.props.actions.userChangedNick(this.state.currentUser.nick);
+    }
 
-    return (
-      <div className="App">
-        <div className="UserList">{userUi}</div>
-      </div>
-    );
-    // const { messages, users, userIdsTyping } = this.props
-    // const form = this.renderForm()
+    onSubmitMessageReply(e) {
+        e.preventDefault();
 
-    // return (
-    //   <div>
-    //     <div>
-    //       <MessageList
-    //         messages={messages}
-    //       />
-    //       <UserList
-    //         {...{ userIdsTyping, users }}
-    //       />
-    //     </div>
-    //     <div>
-    //       {form}
-    //     </div>
-    //   </div>
-    // )
-  }
+        this.props.actions.messageSend(this.refs.reply.value);
+        this.refs.reply.value = '';
+    }
 }
 
 function mapStateToProps (state) {
-  return {
-    messages: state.get('messages'),
-    users: state.get('users')
-    // currentUser: state.get('currentUser'),
-    // userIdsTyping: state.get('userIdsTyping')
-  };
+    return {
+        messages: state.get('messages').toJS(),
+        users: state.get('users').toJS(),
+        currentUser: state.get('currentUser').toJS()
+    };
 }
 
 function mapDispatchToProps (dispatch) {
-  return {
-    dispatch: dispatch,
-    actions: bindActionCreators(actions, dispatch)
-  };
+    return {
+        dispatch: dispatch,
+        actions: bindActionCreators(actions, dispatch)
+    };
 }
 
 export default connect(
-  mapStateToProps,
-  mapDispatchToProps
+    mapStateToProps,
+    mapDispatchToProps
 )(App);
 

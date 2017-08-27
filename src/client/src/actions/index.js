@@ -2,6 +2,18 @@ import * as config from '../../../common/config';
 import * as actionTypes from '../actions/actionTypes';
 const {messageTypes} = config;
 
+export function userChangedNick(nick) {
+    return (dispatch, getState, {emit}) => {
+        emit(messageTypes.USER_CHANGED_NICK, nick);
+    };
+}
+
+export function messageSend(body) {
+    return (dispatch, getState, {emit}) => {
+        emit(messageTypes.MESSAGE_SEND, body);
+    };
+}
+
 // export function startUp () {
 //   // this is the redux-middleware package in action, dispatch and getState params are passed in
 //   return (dispatch, getState, {emit}) => {

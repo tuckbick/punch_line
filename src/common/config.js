@@ -4,9 +4,10 @@ const host = '0.0.0.0';
 // makes an object of the form {userJoined: 'userJoined'}
 const messageTypes = [
   'ROOM_STATE_UPDATE',
-  'JOINED',
-  'ADD_MESSAGE',
-  'MESSAGE_ADDED'
+  'USER_CONNECTED',
+  'USER_DISCONNECTED',
+  'USER_CHANGED_NICK',
+  'MESSAGE_SEND'
   // 'userJoined',
   // 'userLeft',
   // 'joinRequested',

@@ -14,7 +14,6 @@ const app = express();
 const server = http.createServer(app);
 
 const io = socketIo(server, {});
-
 const clubHouse = new ClubHouse(io);
 
 app.use(helmet());
